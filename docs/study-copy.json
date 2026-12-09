@@ -1,0 +1,178 @@
+{
+  "pilot": {
+    "ad": {
+      "title": "Investigating devices with three parts",
+      "paragraphs": [
+        "You will watch the lights on a series of machines. Each machine has three parts shaped like a circle, a square and a triangle. Each light shows whether its part is on or off. After the last reading, you will judge whether a claim about how the parts are connected is true or false and say how confident you are in your answer.",
+        "You will work through one guided practice problem and then try one on your own. You will then complete 82 main problems. You can take breaks along the way.",
+        "You can take part if you are 18 or older, understand written English and use a desktop or laptop computer.",
+        "{{payment_summary}}"
+      ]
+    },
+    "picf": {
+      "title": "Participant information and consent",
+      "sections": [
+        {
+          "heading": "Why are we doing this study?",
+          "paragraphs": [
+            "We invite you to take part in an online study at RMIT University. Taking part is voluntary. You can ask us questions before deciding, decline to take part or stop at any time. Your decision will not affect your relationship with the researchers or RMIT."
+          ]
+        },
+        {
+          "heading": "Who can take part?",
+          "paragraphs": [
+            "You can take part if you are 18 or older, understand written English and use a desktop or laptop computer."
+          ]
+        },
+        {
+          "heading": "What will I do?",
+          "paragraphs": [
+            "You will confirm your eligibility and decide whether to take part.",
+            "Each machine has three parts shaped like a circle, a square and a triangle. Each part has its own light. Each reading shows which lights are on and which are off at the same moment. You can look back at the readings in the history.",
+            "After the last reading for a device, you will see a claim about how its parts are connected. You can look back at every reading while you decide whether the claim is true or false. You will then say how confident you are that the answer you chose is correct, from 50% (either answer seems equally likely) to 100% (certain).",
+            "You will work through one guided practice problem and then try one on your own. After each practice problem, you will see the machine’s connections and an explanation. You will then begin the 82 main problems. Each shows 4, 8 or 16 readings, one every three-quarters of a second. During the main problems you will not be told whether your answer was correct. Breaks are offered after problems 20, 40 and 60."
+          ]
+        },
+        {
+          "heading": "How long will it take, and what will I be paid?",
+          "paragraphs": [
+            "{{payment_summary}}",
+            "Payment is independent of how many answers you get right. Partial payment applies if you stop early or a study-related technical problem interrupts the session.",
+            "{{compensation_procedure}}"
+          ]
+        },
+        {
+          "heading": "How might taking part affect me?",
+          "paragraphs": [
+            "You may find some judgements difficult or tiring, especially when the readings fit more than one explanation. You can pause between problems or leave the study. We do not expect a direct personal benefit. There is a small risk that someone could identify your answers if the private records were disclosed."
+          ]
+        },
+        {
+          "heading": "Can I stop or ask for my data to be removed?",
+          "paragraphs": [
+            "The task saves your responses as you go. You can stop at any point and read the study explanation. If you want your responses removed, contact Fletcher Scott or Dr Lauren Saling within seven days after you read the explanation and give the withdrawal code shown there. If you lose the code, contact us privately. Asking to remove your responses will not reduce the payment you have earned."
+          ]
+        },
+        {
+          "heading": "What happens to my information?",
+          "paragraphs": [
+            "We record your eligibility and consent, which readings and claims you saw, your choices, confidence ratings and response times. We also record when you change an answer, pause or lose your connection so that we can tell what happened during the task.",
+            "The research team will hold the research records securely at RMIT for five years. We plan to make de-identified data available indefinitely in a public research repository. Other researchers may use them to check the findings and for future non-commercial research.",
+            "We report results for groups of participants. Any data we make public will exclude Prolific IDs, individual written comments and details of timing that could identify someone."
+          ]
+        },
+        {
+          "heading": "Who can I contact?",
+          "paragraphs": [
+            "For questions about the study, to request a summary of the results, or for help with your responses, contact Fletcher Scott at s3954401@student.rmit.edu.au or Dr Lauren Saling at lauren.saling@rmit.edu.au.",
+            "For concerns you would prefer to raise independently, contact RMIT Research Governance and Ethics at humanethics@rmit.edu.au and quote project 30682."
+          ]
+        }
+      ],
+      "consent": "I have read the information about this study and have had the opportunity to ask questions. I understand that de-identified data may be shared in a public research repository for non-commercial research. I agree to take part."
+    },
+    "debrief": {
+      "title": "Why we asked you to judge these claims",
+      "introduction": "Thank you for taking part. We wanted to know when seeing more observations helps people work out whether a particular claim about a device is true.",
+      "shared": [
+        "Imagine that the circle’s light and the square’s light are often on together. That could happen because the circle affects the square, the square affects the circle, or the triangle affects both. Some new readings can help you distinguish these possibilities. Other patterns remain consistent with more than one explanation, even after many readings.",
+        "We know how each simulated device was connected. We can therefore check both whether a claim was true and how much the readings supported it. Comparing choices and confidence after four, eight and sixteen readings helps us understand where more evidence can improve a judgement and where uncertainty remains."
+      ],
+      "pilot": [
+        "In this pilot we are also checking that people can follow the lights and the history, understand the claims and use the confidence scale."
+      ],
+      "withdrawal": "If you would like us to remove your responses, keep your withdrawal code and send it to Fletcher Scott or Dr Lauren Saling within seven days after reading this explanation. If you lose the code, contact the research team privately. Your decision will not reduce the payment you have earned.",
+      "contacts": [
+        "For questions about the study, to request a summary of the results, or for help with your responses, contact Fletcher Scott at s3954401@student.rmit.edu.au or Dr Lauren Saling at lauren.saling@rmit.edu.au.",
+        "For concerns you would prefer to raise independently, contact RMIT Research Governance and Ethics at humanethics@rmit.edu.au and quote project 30682."
+      ]
+    }
+  },
+  "main": {
+    "ad": {
+      "title": "Investigating devices with three parts",
+      "paragraphs": [
+        "You will watch the lights on a series of machines. Each machine has three parts shaped like a circle, a square and a triangle. Each light shows whether its part is on or off. After the last reading, you will judge whether a claim about how the parts are connected is true or false and say how confident you are in your answer.",
+        "You will work through one guided practice problem and then try one on your own. You will then complete 82 main problems. You can take breaks along the way.",
+        "You can take part if you are 18 or older, understand written English and use a desktop or laptop computer.",
+        "{{payment_summary}}"
+      ]
+    },
+    "picf": {
+      "title": "Participant information and consent",
+      "sections": [
+        {
+          "heading": "Why are we doing this study?",
+          "paragraphs": [
+            "We invite you to take part in an online study at RMIT University. Taking part is voluntary. You can ask us questions before deciding, decline to take part or stop at any time. Your decision will not affect your relationship with the researchers or RMIT."
+          ]
+        },
+        {
+          "heading": "Who can take part?",
+          "paragraphs": [
+            "You can take part if you are 18 or older, understand written English and use a desktop or laptop computer."
+          ]
+        },
+        {
+          "heading": "What will I do?",
+          "paragraphs": [
+            "You will confirm your eligibility and decide whether to take part.",
+            "Each machine has three parts shaped like a circle, a square and a triangle. Each part has its own light. Each reading shows which lights are on and which are off at the same moment. You can look back at the readings in the history.",
+            "After the last reading for a device, you will see a claim about how its parts are connected. You can look back at every reading while you decide whether the claim is true or false. You will then say how confident you are that the answer you chose is correct, from 50% (either answer seems equally likely) to 100% (certain).",
+            "You will work through one guided practice problem and then try one on your own. After each practice problem, you will see the machine’s connections and an explanation. You will then begin the 82 main problems. Each shows 4, 8 or 16 readings, one every three-quarters of a second. During the main problems you will not be told whether your answer was correct. Breaks are offered after problems 20, 40 and 60."
+          ]
+        },
+        {
+          "heading": "How long will it take, and what will I be paid?",
+          "paragraphs": [
+            "{{payment_summary}}",
+            "Payment is independent of how many answers you get right. Partial payment applies if you stop early or a study-related technical problem interrupts the session.",
+            "{{compensation_procedure}}"
+          ]
+        },
+        {
+          "heading": "How might taking part affect me?",
+          "paragraphs": [
+            "You may find some judgements difficult or tiring, especially when the readings fit more than one explanation. You can pause between problems or leave the study. We do not expect a direct personal benefit. There is a small risk that someone could identify your answers if the private records were disclosed."
+          ]
+        },
+        {
+          "heading": "Can I stop or ask for my data to be removed?",
+          "paragraphs": [
+            "The task saves your responses as you go. You can stop at any point and read the study explanation. If you want your responses removed, contact Fletcher Scott or Dr Lauren Saling within seven days after you read the explanation and give the withdrawal code shown there. If you lose the code, contact us privately. Asking to remove your responses will not reduce the payment you have earned."
+          ]
+        },
+        {
+          "heading": "What happens to my information?",
+          "paragraphs": [
+            "We record your eligibility and consent, which readings and claims you saw, your choices, confidence ratings and response times. We also record when you change an answer, pause or lose your connection so that we can tell what happened during the task.",
+            "The research team will hold the research records securely at RMIT for five years. We plan to make de-identified data available indefinitely in a public research repository. Other researchers may use them to check the findings and for future non-commercial research.",
+            "We report results for groups of participants. Any data we make public will exclude Prolific IDs, individual written comments and details of timing that could identify someone."
+          ]
+        },
+        {
+          "heading": "Who can I contact?",
+          "paragraphs": [
+            "For questions about the study, to request a summary of the results, or for help with your responses, contact Fletcher Scott at s3954401@student.rmit.edu.au or Dr Lauren Saling at lauren.saling@rmit.edu.au.",
+            "For concerns you would prefer to raise independently, contact RMIT Research Governance and Ethics at humanethics@rmit.edu.au and quote project 30682."
+          ]
+        }
+      ],
+      "consent": "I have read the information about this study and have had the opportunity to ask questions. I understand that de-identified data may be shared in a public research repository for non-commercial research. I agree to take part."
+    },
+    "debrief": {
+      "title": "Why we asked you to judge these claims",
+      "introduction": "Thank you for taking part. We wanted to know when seeing more observations helps people work out whether a particular claim about a device is true.",
+      "shared": [
+        "Imagine that the circle’s light and the square’s light are often on together. That could happen because the circle affects the square, the square affects the circle, or the triangle affects both. Some new readings can help you distinguish these possibilities. Other patterns remain consistent with more than one explanation, even after many readings.",
+        "We know how each simulated device was connected. We can therefore check both whether a claim was true and how much the readings supported it. Comparing choices and confidence after four, eight and sixteen readings helps us understand where more evidence can improve a judgement and where uncertainty remains."
+      ],
+      "pilot": [],
+      "withdrawal": "If you would like us to remove your responses, keep your withdrawal code and send it to Fletcher Scott or Dr Lauren Saling within seven days after reading this explanation. If you lose the code, contact the research team privately. Your decision will not reduce the payment you have earned.",
+      "contacts": [
+        "For questions about the study, to request a summary of the results, or for help with your responses, contact Fletcher Scott at s3954401@student.rmit.edu.au or Dr Lauren Saling at lauren.saling@rmit.edu.au.",
+        "For concerns you would prefer to raise independently, contact RMIT Research Governance and Ethics at humanethics@rmit.edu.au and quote project 30682."
+      ]
+    }
+  }
+}
