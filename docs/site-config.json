@@ -7,10 +7,10 @@
   "cohorts": {
     "pilot": {
       "open": false,
-      "copy_version": "pages-2026-12-15.1-pilot",
+      "copy_version": "pages-2026-12-15.2-pilot",
       "conditionOffset": 0,
       "advertised_duration_minutes": 45,
-      "advertised_payment": 7.5,
+      "advertised_payment": 8.25,
       "payment_currency": "GBP",
       "compensation_procedure": "If you complete the study, select “Return to Prolific” on the final screen. For help with payment, including partial payment, please message the research team through Prolific.",
       "completion_redirect_url": "https://app.prolific.com/submissions/complete?cc=C143TX85",
