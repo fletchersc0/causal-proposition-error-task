@@ -6,7 +6,7 @@
   "conditionCount": 200,
   "cohorts": {
     "pilot": {
-      "open": false,
+      "open": true,
       "copy_version": "pages-2026-12-15.2-pilot",
       "conditionOffset": 0,
       "advertised_duration_minutes": 45,
