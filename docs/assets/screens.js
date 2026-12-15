@@ -195,21 +195,24 @@ export function renderPages(app, cp) {
     }
     case 'complete':
     case 'screenout': {
-      const done=cp.state==='complete';
-      app.heading(done && cp.reason==='completed'?'Participation complete':'Session ended');
-      app.paragraphs(cp.intro?.paragraphs || cp.message || (done && cp.reason==='completed'?'Thank you. Your responses have been saved. Follow the instructions below to complete your participation.':'Thank you for your time. This session has ended.'));
+      // An early exit also reaches the complete screen after the debrief.
+      const done=cp.state==='complete' && cp.reason==='completed';
+      app.heading(done?'Participation complete':'Session ended');
+      app.paragraphs(cp.intro?.paragraphs || cp.message || (done?'Thank you. Your responses have been saved. Follow the instructions below to complete your participation.':'Thank you for your time. This session has ended.'));
       if(cp.debrief){
         app.main.append(el('h2',cp.debrief.title));app.paragraphs(cp.debrief.paragraphs);
         app.paragraphs(info.research_contacts);app.paragraphs(info.ethics_contact);
       }
       if(cp.withdrawal_code)app.p('Your withdrawal code: '+cp.withdrawal_code);
-      if(cp.completion_code)app.p('Your completion code: '+cp.completion_code);
+      if(done && cp.completion_code)app.p('Your completion code: '+cp.completion_code);
       if(cp.completion_receipt)app.p('Receipt: '+cp.completion_receipt);
       if(info.compensation_procedure)app.paragraphs(info.compensation_procedure);
-      const route=cp.completion_route || (done?info.completion_redirect_url:info.screenout_route);
+      const route=done ? info.completion_redirect_url : cp.completion_route;
+      if(!done && route===info.completion_redirect_url)return;
       if(typeof route==='string'){
         let url; try {url=new URL(route);} catch {app.p(route);}
-        if(url?.protocol==='https:')app.main.append(el('a',done?'Complete participation':'Return to study platform',{class:'button',href:url.href,rel:'noreferrer'}));
+        const label=done && info.cohort_id==='pilot' ? 'Return to Prolific' : done ? 'Complete participation' : 'Return to study platform';
+        if(url?.protocol==='https:')app.main.append(el('a',label,{class:'button',href:url.href,rel:'noreferrer'}));
       }
       return;
     }
