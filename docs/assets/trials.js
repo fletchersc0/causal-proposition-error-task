@@ -1,3 +1,4 @@
+import {circleComparison} from './circle-comparison.js?v=20261221.1';
 import {el,ResponseState,renderResponse,SCALE_ID} from './response.js';
 import {graphFigure,shapeText} from './shapes.js';
 import {GuidedPractice,isGuidedExample,recordGuideView} from './tutorial.js?v=20261215.7';
@@ -246,6 +247,9 @@ export class TrialScreen {
     const data=await this.request('practice-explanation');
     if(data.trial_id!==this.id || data.phase!=='practice')throw new Error('Invalid practice explanation');
     const {app}=this;
+    const advance = () => app.move(this.net.trialURL('advance'),{commit_id:receipt?.commit_id || data.commit_id});
+    const compare = circleComparison(this, data, advance);
+    if (compare && this.saved.circleView) return compare();
     const guided = data.practice_position === 1 && (this.saved.guided || Boolean(data.alternative_graph));
     app.clear('practice_explanation');app.heading(guided?'Inside this practice machine':'Practice explanation');
     if(guided)app.main.dataset.guideStep='reveal';
@@ -270,7 +274,7 @@ export class TrialScreen {
       app.p(shapeText(paragraph));
     }
     if(guided) {
-      app.p('Now try one on your own.');
+      if (!compare) app.p('Now try one on your own.');
       await app.frame();
       recordGuideView(app, 'reveal', data.alternative_graph ? '1.7.1' : '1.5.0');
     }
@@ -281,7 +285,7 @@ export class TrialScreen {
         ? 'On some problems an automated evaluator will display “Correct” or “Incorrect” after you submit your judgement.'
         : 'During the main problems you will judge the statements without seeing the machine’s connections or whether your answer was correct.');
     }
-    app.next(data.continue_label,()=>app.move(this.net.trialURL('advance'),{commit_id:receipt?.commit_id || data.commit_id}));
+    app.next(data.continue_label,compare || advance);
   }
   async after(receipt,resumed) {
     const {app,net,saved}=this;
