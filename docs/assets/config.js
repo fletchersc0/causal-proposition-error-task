@@ -58,6 +58,13 @@ export async function loadStudyInfo(cohort, loadJSON) {
   }
   const copy = applyCopy(copies[phase], strings);
   copy.picf.sections = copy.picf.sections.filter(section => section.paragraphs.length);
+  // Refuse stale pilot copy before offering consent or reserving a main assignment.
+  if (config.study_id === 'causal_proposition' && phase === 'main') {
+    const instructions = copy.picf.sections.flatMap(s => s.paragraphs).join(' ');
+    if (!instructions.includes('72 main problems') || !instructions.includes('18, 36 and 54') ||
+        instructions.includes('82 main problems') || instructions.includes('20, 40 and 60'))
+      throw new Error('The instructions are out of date. Please refresh the page before starting.');
+  }
   const contacts = copy.debrief.contacts;
   const withdrawal = copy.picf.sections.find(s => s.heading === 'Can I stop or ask for my data to be removed?');
   const version = requireText(release.copy_version,'copy_version');

@@ -1,5 +1,5 @@
-import {loadStudyInfo} from './config.js?v=20261222.1';
-import {createState,applyRequest,checkpoint,deliveryDelta,exportRecord,exportRestricted} from './engine.js?v=20261222.1';
+import {loadStudyInfo} from './config.js?v=20261222.2';
+import {createState,applyRequest,checkpoint,deliveryDelta,exportRecord,exportRestricted} from './engine.js?v=20261222.2';
 import {PipeDelivery} from './pipe.js';
 import {normalizeID,participantHash,missingID} from './entry.js';
 
@@ -7,7 +7,7 @@ const site = new URL('../', import.meta.url);
 
 export async function loadJSON(path) {
   const url = new URL(path,site);
-  if(path.startsWith('materials/main/') || path==='materials/common.json' || path==='study-copy.json')url.searchParams.set('v','20261222.1');
+  if(path.startsWith('materials/main/') || path==='materials/common.json' || path==='study-copy.json')url.searchParams.set('v','20261222.2');
   const response = await fetch(url,{credentials:'omit',cache:'no-cache',referrerPolicy:'no-referrer'});
   if(!response.ok) throw new Error('Could not load '+path);
   return response.json();
