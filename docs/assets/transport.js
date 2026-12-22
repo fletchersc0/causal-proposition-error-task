@@ -1,5 +1,5 @@
-import {loadStudyInfo} from './config.js';
-import {createState,applyRequest,checkpoint,deliveryDelta,exportRecord,exportRestricted} from './engine.js?v=20261215.4';
+import {loadStudyInfo} from './config.js?v=20261222.1';
+import {createState,applyRequest,checkpoint,deliveryDelta,exportRecord,exportRestricted} from './engine.js?v=20261222.1';
 import {PipeDelivery} from './pipe.js';
 import {normalizeID,participantHash,missingID} from './entry.js';
 
@@ -7,6 +7,7 @@ const site = new URL('../', import.meta.url);
 
 export async function loadJSON(path) {
   const url = new URL(path,site);
+  if(path.startsWith('materials/main/') || path==='materials/common.json' || path==='study-copy.json')url.searchParams.set('v','20261222.1');
   const response = await fetch(url,{credentials:'omit',cache:'no-cache',referrerPolicy:'no-referrer'});
   if(!response.ok) throw new Error('Could not load '+path);
   return response.json();
@@ -55,6 +56,8 @@ export class Session {
     this.info=info;
     this.pageId=crypto.randomUUID();
     this.scope='pages-device-study:'+site.pathname+':'+info.study_id+':'+info.cohort_id;
+    // The engineering route now rehearses main schedules. Never resume a pilot rehearsal as main.
+    if(info.study_id==='causal_proposition' && info.cohort_id==='engineering')this.scope+=':main72';
     // One local session can resume after a closed tab. A completed return page
     // is retained only in that tab until it is closed or a new run is started.
     const sid=sessionStorage.getItem(this.scope+':this-tab');

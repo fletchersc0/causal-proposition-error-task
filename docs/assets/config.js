@@ -33,7 +33,7 @@ export async function loadStudyInfo(cohort, loadJSON) {
   if (!Object.hasOwn(STUDIES,config.study_id) || config.conditionCount !== STUDIES[config.study_id])
     throw new Error('The configured study or number of allocation slots is invalid.');
   const rehearsal = cohort === 'engineering';
-  const phase = rehearsal ? 'pilot' : cohort;
+  const phase = rehearsal ? (config.study_id === 'causal_proposition' ? 'main' : 'pilot') : cohort;
   const release = config.cohorts?.[phase];
   if (!release || !copies[phase]) throw new Error('Missing study cohort configuration.');
   const strings = {payment_summary:'', compensation_procedure:''};

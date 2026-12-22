@@ -59,7 +59,9 @@ export function helpContent() {
 
 export function renderPages(app, cp) {
   const {net} = app, info = net.info, feedback = info.study_id === 'feedback_overhypothesis';
-  const schedule = schedules[info.study_id];
+  const schedule = info.study_id === 'causal_proposition' && info.cohort_id !== 'pilot'
+    ? {main:'72 problems',breaks:'after problems 18, 36 and 54'}
+    : schedules[info.study_id];
   const go = (label, handler) => app.next(label,handler);
   const step = (action,extra={}) => app.move('step',{action,from_state:cp.state,...extra});
   const regularContinue = () => go('Continue',() => step('continue'));

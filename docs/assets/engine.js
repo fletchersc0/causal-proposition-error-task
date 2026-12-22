@@ -2,7 +2,7 @@
 // The transport durably commits the state and any delivery deltas together.
 const SHORT_PREPARATION = 'guided-independent-v1';
 const shortened = state => state.preparation_protocol === SHORT_PREPARATION;
-const CURRENT_PRACTICE_VERSION = '1.7.4';
+const CURRENT_PRACTICE_VERSION = '1.8.0';
 function rowIntervalMs(state) {
   return (state.material_version ?? '0').localeCompare('1.7.4','en',{numeric:true}) >= 0 ? 750 : 1000;
 }
@@ -11,7 +11,7 @@ function practiceMaterials(state) {
   // Sessions created with the original two-problem protocol have no material version.
   const version = state.preparation_material_version ?? '1.7.0';
   if (version === CURRENT_PRACTICE_VERSION) return 'materials/common.json';
-  expect(['1.7.0','1.7.1','1.7.2','1.7.3'].includes(version), 422, 'Unknown practice material version.');
+  expect(['1.7.0','1.7.1','1.7.2','1.7.3','1.7.4'].includes(version), 422, 'Unknown practice material version.');
   return 'materials/legacy-preparation-' + version + '.json';
 }
 const SCALE = 'choice_confidence_percent_50_100_v1';
@@ -52,7 +52,7 @@ export function createState(info, sessionId = uuid()) {
     module_layout_order:shuffle(['A','B','C']), choice_button_order:shuffle([0,1]),
     state:'eligibility', phase:null, position:null, status:'preparing', eligibility_answers:null,
     quiz_index:0, correction:null, questions:[], quiz_attempts:[], transitions:null,
-    preparation_protocol:SHORT_PREPARATION, preparation_material_version:CURRENT_PRACTICE_VERSION,
+    preparation_protocol:SHORT_PREPARATION, preparation_material_version:info.cohort_id === 'pilot' ? '1.7.4' : CURRENT_PRACTICE_VERSION,
     practice_started:null, practice_finished:null, pilot_display_questions:null,
     practice:[], main:[], allocation_slot:null, assignment:null,
     events:[], audit:[], delivery_cursor:0, delivery_audit_cursor:0,
@@ -411,7 +411,7 @@ async function trialRequest(state, tid, action, b) {
         state.state=shortened(state) || state.quiz_index === 8 ? 'preparation_complete' : 'comprehension';
       } else if (!practice && i===state.main.length) state.state=feedback(state) ? 'suspicion' : 'final_questions';
       else {
-        const pause=!practice && (feedback(state) ? i%10 === 0 : [20,40,60].includes(i));
+        const pause=!practice && (feedback(state) ? i%10 === 0 : (state.main.length===72 ? [18,36,54] : [20,40,60]).includes(i));
         state.position++; state.state=pause ? 'break' : 'ready';
       }
       return;
@@ -461,13 +461,29 @@ export async function applyRequest(state, route, body = {}, ctx) {
           state.practice.every(t=>t.commit && t.explanation_at && t.advanced_at) &&
           (shortened(state) || state.quiz_index===8));
         const common=await ctx.loadJSON(practiceMaterials(state));
-        const cohort=state.cohort_id==='engineering' ? 'pilot' : state.cohort_id;
+        const cohort=state.cohort_id==='engineering' ? (feedback(state) ? 'pilot' : 'main') : state.cohort_id;
+        const isMain72=!feedback(state) && cohort==='main';
+        if (isMain72) {
+          expect(common.material_version===CURRENT_PRACTICE_VERSION && common.counts.main===200 &&
+            common.main_allocation_sha256===state.main_allocation_sha256 &&
+            common.materials_manifest_sha256===state.materials_manifest_sha256,422,
+            'Study materials changed. Please contact the researcher before continuing.');
+        }
         const count=common.counts[cohort];
         const slot=await ctx.allocateSlot(count);
         expect(Number.isInteger(slot) && slot>=1 && slot<=count,409,'No prepared assignment is available.');
         const material=await ctx.loadJSON('materials/'+cohort+'/'+slot+'.json');
         expect(material.assignment.cohort_id === cohort && material.assignment.allocation_slot===slot &&
-          material.trials.length===(feedback(state)?60:82),422,'The prepared assignment is invalid.');
+          material.trials.length===(feedback(state)?60:isMain72?72:82),422,'The prepared assignment is invalid.');
+        if (isMain72) {
+          const rows=material.trials;
+          expect(rows.every((r,i)=>r.position===i+1 && r.stage_total===72 &&
+              r.observation_rows.length===r.T && [4,8,16].includes(r.T)) &&
+            [4,8,16].every((v,i)=>rows.filter(t=>t.T===v).length===[25,22,25][i]) &&
+            material.assignment.panel_token==='main-'+String(slot).padStart(4,'0') &&
+            (await hash(material))===common.panel_sha256?.[slot-1],422,
+            'Unable to verify the prepared problems. Please reload to resume the same assignment.');
+        }
         state.material_version=common.material_version;
         state.main=planned(material.trials); state.assignment=material.assignment; state.allocation_slot=slot;
         state.assigned_at=now(); state.assignment_id=uuid();
