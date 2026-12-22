@@ -1,12 +1,12 @@
 {
   "study_id": "causal_proposition",
-  "buildVersion": "pages-2026-12-15.7",
+  "buildVersion": "pages-2026-12-22.1",
   "experimentID": "xHWhgV1lvppL",
   "linkageExperimentID": "",
   "conditionCount": 200,
   "cohorts": {
     "pilot": {
-      "open": true,
+      "open": false,
       "copy_version": "pages-2026-12-15.6-pilot",
       "conditionOffset": 0,
       "advertised_duration_minutes": 45,
@@ -20,8 +20,8 @@
     },
     "main": {
       "open": false,
-      "copy_version": "pages-2026-12-15.6-main",
-      "conditionOffset": 0,
+      "copy_version": "pages-2026-12-22.1-main",
+      "conditionOffset": null,
       "advertised_duration_minutes": null,
       "advertised_payment": null,
       "payment_currency": "GBP",
