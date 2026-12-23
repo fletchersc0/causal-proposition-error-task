@@ -1,6 +1,6 @@
 import {el,button} from './response.js';
 import {renderPages,helpContent} from './screens.js?v=20261222.2';
-import {Session,studyInfo} from './transport.js?v=20261222.2';
+import {Session,studyInfo} from './transport.js?v=20261223.1';
 import {TrialScreen,trialStates} from './trials.js?v=20261221.1';
 
 class Cancelled extends Error {}

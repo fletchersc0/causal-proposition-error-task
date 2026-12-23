@@ -27,6 +27,14 @@ function applyCopy(template, values) {
   });
 }
 
+// Older clients require a numeric conditionOffset. Leave it null for the
+// guarded main phase so a stale pilot-era build cannot bypass panel claims.
+export function validVacancies(list) {
+  return Array.isArray(list) && list.length<=200 &&
+    list.every(x=>x && Object.keys(x).length===2 && Number.isInteger(x.slot) &&
+    x.slot>=1 && x.slot<=200 && Number.isInteger(x.generation) &&
+    x.generation>=2 && x.generation<=200) && new Set(list.map(x=>x.slot)).size===list.length;
+}
 export async function loadStudyInfo(cohort, loadJSON) {
   if (!['engineering', 'pilot', 'main'].includes(cohort)) throw new Error('Unknown study cohort.');
   const [config, copies] = await Promise.all([loadJSON('site-config.json'), loadJSON('study-copy.json')]);
@@ -36,13 +44,18 @@ export async function loadStudyInfo(cohort, loadJSON) {
   const phase = rehearsal ? (config.study_id === 'causal_proposition' ? 'main' : 'pilot') : cohort;
   const release = config.cohorts?.[phase];
   if (!release || !copies[phase]) throw new Error('Missing study cohort configuration.');
+  const guarded = cohort==='main' && config.study_id==='causal_proposition';
+  const offset = guarded ? release.guardedOffset : release.conditionOffset;
   const strings = {payment_summary:'', compensation_procedure:''};
   if (!rehearsal) {
     if (config.cohorts.pilot?.open === true && config.cohorts.main?.open === true)
       throw new Error('Pilot and main collection share an allocation counter. Open only one cohort in site-config.json.');
     if (release.open !== true) throw new Error('This study is not currently open for participation.');
     requireText(config.experimentID,'experimentID');
-    if (!Number.isInteger(release.conditionOffset) || release.conditionOffset < 0 || release.conditionOffset >= config.conditionCount)
+    if (guarded && (release.conditionOffset!==null || release.slotMap!=null ||
+        release.allocationRecovery!=null || !validVacancies(release.verifiedVacancies)))
+      throw new Error('Check the main study allocation settings before opening recruitment.');
+    if (!Number.isInteger(offset) || offset < 0 || offset >= config.conditionCount)
       throw new Error('The configured allocation offset is invalid.');
     const currency = requireText(release.payment_currency,'payment_currency').toUpperCase();
     if (!/^[A-Z]{3}$/.test(currency)) throw new Error('Invalid payment currency.');
@@ -74,7 +87,8 @@ export async function loadStudyInfo(cohort, loadJSON) {
     study_id:config.study_id, cohort_id:cohort, buildVersion:config.buildVersion, participantCopy:copy,
     experimentID:rehearsal ? '' : config.experimentID.trim(),
     linkageExperimentID:rehearsal ? '' : (config.linkageExperimentID?.trim() || config.experimentID.trim()),
-    conditionCount:config.conditionCount, conditionOffset:release.conditionOffset, slotMap:release.slotMap,
+    conditionCount:config.conditionCount, conditionOffset:offset, slotMap:release.slotMap,
+    verifiedVacancies:guarded ? release.verifiedVacancies : [],
     allocationRecovery:release.allocationRecovery,
     information_sheet_version:version, consent_text_version:version, approved_debrief_version:version,
     approved_information_text:information, approved_information_sheet_text:information,

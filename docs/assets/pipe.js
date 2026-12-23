@@ -1,5 +1,6 @@
 // The study owns the session/assignment and the checksummed final export. DataPipe
 // receives immutable records, so reloads and network retries reuse the same names.
+import {validVacancies} from './config.js?v=20261223.1';
 const API = 'https://pipe.jspsych.org/api/';
 const MAX_REQUEST_MS = 18_000;
 const KEY = /^[a-zA-Z0-9_.-]{1,100}$/;
@@ -55,6 +56,20 @@ async function post(endpoint, payload) {
   return {status:response.status, result};
 }
 
+// Main-panel names have no session-specific suffix. Never pass them to
+// upload(), whose ordinary recovery filenames would defeat exclusivity.
+// 201 alone establishes ownership. A queue, lost response or error grants nothing.
+export async function claimOnce(experimentID,filename,record) {
+  try {
+    const reply=await post('data',{experimentID,filename,data:canonical(record)});
+    if(reply.status===201)return 'stored';
+    throw new Error('Schedule reservation pending confirmation.');
+  } catch(error) {
+    if(error.status===400 && ['FILE_EXISTS','OSF_FILE_EXISTS'].includes(error.code))return 'occupied';
+    throw error;
+  }
+}
+
 function stageDestination(result) {
   const url = new URL(result.databaseURL);
   if (url.protocol !== 'https:' || url.username || url.password ||
@@ -96,9 +111,80 @@ export class PipeDelivery {
     return next;
   }
 
+  async reservePanel(count) {
+    const previous=this.store.assignment, offset=this.info.conditionOffset;
+    const list=this.info.verifiedVacancies;
+    const hold=(message='We could not confirm your schedule. Please contact the researcher through Prolific.')=>{
+      const msg=message+' Quote session '+this.sessionId+'. If you need to leave, use the technical issue option for partial payment.';
+      return Object.assign(new Error(msg),{participantMessage:msg});
+    };
+    if (count!==200 || this.info.conditionCount!==200 || !Number.isInteger(offset) ||
+        offset<0 || offset>=200 || !validVacancies(list) || this.info.slotMap!=null ||
+        this.info.allocationRecovery!=null ||
+        !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(this.sessionId))throw hold();
+    const filename=(slot,generation)=>'cp72-main-slot-'+String(slot).padStart(3,'0')+'-g'+generation+'.json';
+    if(previous && (previous.count!==count || previous.offset!==offset ||
+       previous.experimentID!==this.info.experimentID))throw hold();
+    if(previous?.slot) {
+      if(previous.source!=='datapipe-claim-v1' || !Number.isInteger(previous.slot) ||
+         previous.slot<1 || previous.slot>200 || !Number.isInteger(previous.generation) ||
+         previous.generation<1 || previous.generation>200 ||
+         previous.filename!==filename(previous.slot,previous.generation))throw hold();
+      return previous.slot;
+    }
+    // This release must retire well before DataPipe's 90-day filename retention.
+    if(!(Date.now()>=Date.UTC(2026,11,22) && Date.now()<Date.UTC(2027,2,1)))
+      throw hold('New assignments are closed. Please contact the researcher through Prolific.');
+    if(previous?.pending || previous?.requesting)throw hold();
+    let a=previous;
+    if(!a){
+      a={requesting:true,count,offset,experimentID:this.info.experimentID,occupied:[]};
+      this.store.assignment=a;
+      this.persist();
+      let reply;
+      try{ reply=await post('condition',{experimentID:a.experimentID}); }
+      catch{throw hold();}
+      const n=reply.result.condition;
+      if(reply.status!==200 || !Number.isInteger(n) || n<0 || n>=200)throw hold();
+      a.counter=n;
+      a.requesting=false;
+      this.persist();
+    }
+    if(!Number.isInteger(a.counter)||a.counter<0||a.counter>=count||!Array.isArray(a.occupied))throw hold();
+    const first=(a.counter-offset+count)%count;
+    // Try a new generation only after a definite collision, and only if an
+    // operator has verified the prior claimant is no longer eligible or active.
+    const start=first%(list.length || 1);
+    const candidates=[{slot:first+1,generation:1},...list.slice(start),...list.slice(0,start)];
+    for (const {slot,generation} of candidates) {
+      const name=filename(slot,generation);
+      if(a.occupied.includes(name))continue;
+      a.pending=name;
+      this.persist();
+      const record={schema:'cp72-claim-v1',study_id:this.study,cohort_id:this.cohort,
+        slot,generation,session_id:this.sessionId,counter:a.counter,offset};
+      let status;
+      try{status=await claimOnce(a.experimentID,name,record);}
+      catch{throw hold();}
+      if(status==='occupied'){
+        a.occupied.push(name);
+        a.pending=null;
+        this.persist();
+        continue;
+      }
+      const receipt={slot,count,counter:a.counter,offset,generation,filename:name,
+        source:'datapipe-claim-v1',experimentID:a.experimentID};
+      this.store.assignment=receipt;
+      try{this.persist();}catch{this.store.assignment=a;throw hold();}
+      return slot;
+    }
+    throw hold('There is no confirmed spare schedule. Please contact the researcher through Prolific.');
+  }
+
   allocateSlot(count) {
     return this.run(async () => {
       if (!Number.isSafeInteger(count) || count < 1) throw new Error('Missing study roster.');
+      if(this.study==='causal_proposition' && this.cohort==='main')return this.reservePanel(count);
       const previous = this.store.assignment;
       if (previous?.slot && previous.count === count) return previous.slot;
       if (previous?.slot) throw new Error('The roster changed during this session.');
