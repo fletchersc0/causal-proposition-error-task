@@ -1,6 +1,6 @@
 {
   "study_id": "causal_proposition",
-  "buildVersion": "pages-2026-12-25.1",
+  "buildVersion": "pages-2026-12-25.2",
   "experimentID": "xHWhgV1lvppL",
   "linkageExperimentID": "",
   "conditionCount": 200,
@@ -19,11 +19,11 @@
       "withdrawal_route": ""
     },
     "main": {
-      "open": false,
-      "copy_version": "pages-2026-12-25.1-main",
+      "open": true,
+      "copy_version": "pages-2026-12-25.2-main",
       "conditionOffset": null,
       "advertised_duration_minutes": 45,
-      "advertised_payment": 8.25,
+      "advertised_payment": 9,
       "payment_currency": "GBP",
       "compensation_procedure": "After the study explanation, select Continue. Keep this tab open while your responses save. If saving is interrupted, select Retry saving in the same tab. If you finish all the problems, select Complete participation on the final screen. If you stop early, select Exit and read the explanation, then Continue and follow the return instructions. For help with partial payment, message the research team on Prolific.",
       "completion_redirect_url": "https://app.prolific.com/submissions/complete?cc=C12TINT0",
