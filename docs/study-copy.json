@@ -96,7 +96,7 @@
         "You will see a table of separate readings for each device. Each machine has three parts shaped like a circle, a square and a triangle. Each light shows whether its part is on or off. After the last reading, you will judge whether a claim about how the parts are connected is true or false and say how confident you are in your answer.",
         "You will work through one guided practice problem and then try one on your own. You will then complete 72 main problems. You can take breaks along the way.",
         "You can take part if you are 18 or older, understand written English and use a desktop or laptop computer.",
-        "See the study listing on Prolific for the estimated duration. If you complete the study, you will receive the reward shown there when you accepted your place."
+        "See the study listing on Prolific for the estimated duration and reward. You will receive the advertised reward only if you complete the study."
       ]
     },
     "picf": {
@@ -127,8 +127,8 @@
         {
           "heading": "How long will it take, and what will I be paid?",
           "paragraphs": [
-            "See the study listing on Prolific for the estimated duration. If you complete the study, you will receive the reward shown there when you accepted your place.",
-            "Payment is independent of how many answers you get right. Partial payment applies if you stop early or a study-related technical problem interrupts the session.",
+            "See the study listing on Prolific for the estimated duration and reward. You will receive the advertised reward only if you complete the study. Your payment does not depend on how many answers you get right.",
+            "You can stop at any time. If you choose to stop early, you will not receive payment for the part you completed. If a technical problem prevents you from finishing, please message the research team on Prolific so we can review what happened.",
             "{{compensation_procedure}}"
           ]
         },
