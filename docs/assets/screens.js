@@ -240,7 +240,7 @@ export function renderPages(app, cp) {
       if(!done && route===info.completion_redirect_url)return;
       if(typeof route==='string'){
         let url; try {url=new URL(route);} catch {app.p(route);}
-        const label=done && info.cohort_id==='pilot' ? 'Return to Prolific' : done ? 'Complete participation' : 'Return to study platform';
+        const label=done && info.cohort_id==='pilot' ? 'Return to Prolific' : done ? 'Return to Prolific to receive payment' : 'Return to study platform';
         if(url?.protocol==='https:')app.main.append(el('a',label,{class:'button',href:url.href,rel:'noreferrer'}));
       }
       return;

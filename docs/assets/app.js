@@ -1,5 +1,5 @@
 import {el,button} from './response.js';
-import {renderPages,helpContent} from './screens.js?v=20261227.1';
+import {renderPages,helpContent} from './screens.js?v=20261227.2';
 import {Session,studyInfo} from './transport.js?v=20261227.1';
 import {TrialScreen,trialStates} from './trials.js?v=20261221.1';
 
