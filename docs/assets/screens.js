@@ -155,9 +155,9 @@ export function renderPages(app, cp) {
     }
     case 'attention_check': {
       const {after_problem,target} = cp.attention_check;
-      app.heading('Attention check');
       const group = el('fieldset',null,{class:'attention-group'});
-      group.append(el('legend','For this question, please select the number '+target+'.'));
+      const prompt = el('legend','For this question, please select the number '+target+'.',{tabindex:'-1'});
+      group.append(prompt);
       const options = el('div',null,{class:'attention-options'});
       group.append(options);
       app.main.append(group);
@@ -173,6 +173,7 @@ export function renderPages(app, cp) {
         label.append(radio,el('span',String(value),{class:'button'}));
         options.append(label);
       }
+      prompt.focus({preventScroll:true});
       return;
     }
     case 'part_intro':
