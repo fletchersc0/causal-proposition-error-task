@@ -1,5 +1,9 @@
 // Browser equivalent of the research task's session and trial transitions.
 // The transport durably commits the state and any delivery deltas together.
+// The protocol belongs to the saved visit. Never opt an existing participant
+// into new checks on resume, even when Pages is serving a newer client.
+const ATTENTION_PROTOCOL = 'numbered-v1';
+const ATTENTION_TARGETS = new Map([[18, 2], [54, 4]]);
 const SHORT_PREPARATION = 'guided-independent-v1';
 const shortened = state => state.preparation_protocol === SHORT_PREPARATION;
 const CURRENT_PRACTICE_VERSION = '1.8.0';
@@ -46,6 +50,8 @@ export function createState(info, sessionId = uuid()) {
     schema:'device-pages-session-v1', study_id:info.study_id, cohort_id:info.cohort_id,
     build_version:info.buildVersion ?? info.build_version ?? info.task_build_version ?? 'pages-1', session_id:sessionId,
     participant_id:uuid(), withdrawal_code:uuid(),
+    ...(info.study_id === 'causal_proposition' && ['main','engineering'].includes(info.cohort_id)
+      ? {attention_protocol:ATTENTION_PROTOCOL, attention_checks:[]} : {}),
     information_sheet_version:info.information_sheet_version ?? null,
     debrief_version:info.approved_debrief_version ?? null, consent_version:null,
     started_at:now(), consented_at:null, linked_at:null, assigned_at:null, ended_at:null, reason:null,
@@ -145,6 +151,13 @@ export function checkpoint(state, info) {
     immediate_main_start:immediateMainStart,
     auto_start:immediateMainStart || (shortened(state) && state.phase==='main' && state.position===1),
     total:null, stage_label:null, trial_id:null, already_visible_row_count:0};
+  if (state.state === 'attention_check') {
+    // This screen has no trial ID, response deadline or confidence rating.
+    const after_problem = state.position - 1;
+    cp.attention_check = {after_problem, target:ATTENTION_TARGETS.get(after_problem)};
+    cp.total = state.main.length;
+    return cp;
+  }
   const t = current(state);
   if (t) {
     Object.assign(cp,{trial_id:t.id, row_interval_ms:rowIntervalMs(state), progress:progress(state,t), stage_label:stage(state,t),
@@ -240,8 +253,27 @@ function acceptEvents(state, body) {
 
 async function step(state, info, ctx, b) {
   if (b.action === 'answer' && state.quiz_attempts.some(a => a.attempt_id === b.attempt_id)) return;
+  if (b.action === 'attention_check') {
+    const previous = state.attention_checks?.find(x => x.after_problem === b.after_problem);
+    if (previous) {
+      // Retrying a saved answer cannot overwrite it or answer the next check.
+      expect(previous.selected === b.selected);
+      return;
+    }
+  }
   if (b.from_state && b.from_state !== state.state) return;
   switch (b.action) {
+    case 'attention_check': {
+      const after_problem = state.position - 1;
+      const target = ATTENTION_TARGETS.get(after_problem);
+      expect(state.attention_protocol === ATTENTION_PROTOCOL && state.state === 'attention_check'
+        && state.phase === 'main' && b.after_problem === after_problem && target !== undefined);
+      expect(Number.isInteger(b.selected) && b.selected >= 1 && b.selected <= 5, 400);
+      state.attention_checks.push({after_problem, target, selected:b.selected,
+        passed:b.selected === target, answered_at:now()});
+      state.state = 'break';
+      return;
+    }
     case 'eligibility': {
       expect(state.state === 'eligibility');
       const fields=['adult','english','desktop'];
@@ -412,7 +444,9 @@ async function trialRequest(state, tid, action, b) {
       } else if (!practice && i===state.main.length) state.state=feedback(state) ? 'suspicion' : 'final_questions';
       else {
         const pause=!practice && (feedback(state) ? i%10 === 0 : (state.main.length===72 ? [18,36,54] : [20,40,60]).includes(i));
-        state.position++; state.state=pause ? 'break' : 'ready';
+        const check = pause && state.attention_protocol === ATTENTION_PROTOCOL && ATTENTION_TARGETS.has(i);
+        state.position++;
+        state.state = check ? 'attention_check' : pause ? 'break' : 'ready';
       }
       return;
     }
@@ -539,6 +573,8 @@ function header(s) {
     state:s.state,phase:s.phase,position:s.position,module_layout_order:s.module_layout_order,choice_button_order:s.choice_button_order,
     eligibility_answers:s.eligibility_answers,eligibility_version:s.eligibility_version ?? null,
     quiz_attempts:s.quiz_attempts,assignment:s.assignment,
+    ...(s.attention_protocol ? {attention_protocol:s.attention_protocol,
+      attention_checks:s.attention_checks.map(check => ({...check}))} : {}),
     allocation_slot:s.allocation_slot,allocation_receipt:s.allocation_receipt ?? null,assignment_id:s.assignment_id ?? null,assignment_sha256:s.assignment_sha256 ?? null,
     preparation:{eligible:s.eligibility_answers ? Object.values(s.eligibility_answers).every(Boolean) : null,
       comprehension_required:!shortened(s),comprehension_passed:shortened(s) ? null : s.quiz_index===8,practice_seconds:practiceSeconds,

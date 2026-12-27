@@ -153,6 +153,28 @@ export function renderPages(app, cp) {
       app.p('On each main problem, aim to choose your answer within 20 seconds of seeing the statement. You can still answer later. Take the time you need to rate your confidence.');
       go('Continue',()=>app.move('assignment',{idempotency_key:net.data.assignmentKey ||= crypto.randomUUID()}));return;
     }
+    case 'attention_check': {
+      const {after_problem,target} = cp.attention_check;
+      app.heading('Attention check');
+      const group = el('fieldset',null,{class:'attention-group'});
+      group.append(el('legend','For this question, please select the number '+target+'.'));
+      const options = el('div',null,{class:'attention-options'});
+      group.append(options);
+      app.main.append(group);
+      let selected = null;
+      const submit = go('Continue',()=>step('attention_check',{after_problem,selected}));
+      submit.disabled = true;
+      for (const value of [1,2,3,4,5]) {
+        const label = el('label');
+        const radio = el('input',null,{type:'radio',name:'attention',value,autocomplete:'off'});
+        radio.onchange = () => {
+          if (radio.checked) { selected = value; submit.disabled = false; }
+        };
+        label.append(radio,el('span',String(value),{class:'button'}));
+        options.append(label);
+      }
+      return;
+    }
     case 'part_intro':
     case 'break': {
       const intro=cp.intro;
