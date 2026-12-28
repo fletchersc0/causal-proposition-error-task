@@ -31,7 +31,17 @@
       "technical_failure_route": "",
       "withdrawal_route": "",
       "guardedOffset": 10,
-      "verifiedVacancies": []
+      "verifiedVacancies": [
+        {"slot": 6, "generation": 2},
+        {"slot": 11, "generation": 2},
+        {"slot": 12, "generation": 2},
+        {"slot": 30, "generation": 2},
+        {"slot": 35, "generation": 2},
+        {"slot": 90, "generation": 2},
+        {"slot": 168, "generation": 2},
+        {"slot": 171, "generation": 2},
+        {"slot": 172, "generation": 2}
+      ]
     }
   }
 }
